@@ -29,6 +29,12 @@ if (png.length > 1048576 || !signature.every((b, i) => png[i] === b)) {
 // 32-bit integers at bytes 16 and 20. Both must sit inside the gate.
 const width = png.readUInt32BE(16);
 const height = png.readUInt32BE(20);
+// The first chunk must actually be IHDR (bytes 12-15), or the width
+// and height just read are meaningless numbers from some other chunk.
+if (png.toString('ascii', 12, 16) !== 'IHDR' || width === 0 || height === 0) {
+  console.error('embedded image has no valid IHDR chunk');
+  process.exit(1);
+}
 if (width > 1024 || height > 1024) {
   console.error(`embedded image too large: ${width}x${height}`);
   process.exit(1);
